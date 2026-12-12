@@ -1,0 +1,29 @@
+# Campaigns as code. `ca plan -f campaigns/campaigns.yaml` shows what would change; `ca apply` makes it so.
+# A campaign is matched by name among those that have not ended (or by `id:`). The fields are those of
+# campaigns.create; a new campaign starts as a draft. Funding and publishing stay explicit commands:
+#   ca campaigns fund <id> --amount-cents 500000 --dry-run     ca campaigns publish <id> --dry-run
+# Money is integer cents.
+campaigns:
+  - name: Summer clips
+    type: clipping # needed to create; cannot change afterwards
+    description: Short clips of the summer collection. Show the product in the first three seconds.
+    platforms: [tiktok, youtube, instagram]
+    accessMode: application # creators apply, you approve
+    currency: USD
+    budgetCents: 500000 # 5,000.00
+    config:
+      cpmCents: 300 # 3.00 per thousand verified views
+      holdDays: 7
+    eligibility:
+      minFollowers: 1000
+      countries: [US, CA, GB]
+
+  - name: Refer a friend
+    type: ambassador
+    description: Earn a commission for every customer you refer.
+    accessMode: public
+    currency: USD
+    budgetCents: 250000
+    config:
+      destinationUrl: https://example.com/signup
+      conversionEvent: purchase

@@ -1,0 +1,45 @@
+# Campaigns as code: `ca plan` on pull requests, `ca apply` on merge to main.
+#
+# Copy this file and campaigns/ into your own repository, then add the repository secret CLICKAMBASSADOR_API_KEY:
+# an organization token (ca_org_...) with the scope campaigns:write and WITHOUT money:write, so this workflow can
+# create and update campaigns but never fund them.
+#   gh secret set CLICKAMBASSADOR_API_KEY
+name: Campaigns
+
+on:
+  pull_request:
+    paths: ["campaigns/**"]
+  push:
+    branches: [main]
+    paths: ["campaigns/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: campaigns # one apply at a time
+
+jobs:
+  campaigns:
+    runs-on: ubuntu-latest
+    env:
+      CLICKAMBASSADOR_API_KEY: ${{ secrets.CLICKAMBASSADOR_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: No token
+        if: ${{ env.CLICKAMBASSADOR_API_KEY == '' }}
+        run: echo "::notice::The secret CLICKAMBASSADOR_API_KEY is not set (or this is a pull request from a fork), so there is nothing to plan or apply."
+      - name: Install the CLI
+        if: ${{ env.CLICKAMBASSADOR_API_KEY != '' }}
+        run: npm install -g @clickambassador/cli@0.1
+      - name: Plan
+        if: ${{ env.CLICKAMBASSADOR_API_KEY != '' }}
+        run: |
+          ca plan -f campaigns/campaigns.yaml --table | tee plan.txt
+          { echo '### Campaign plan'; echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Apply
+        if: ${{ env.CLICKAMBASSADOR_API_KEY != '' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: ca apply -f campaigns/campaigns.yaml --yes --table
