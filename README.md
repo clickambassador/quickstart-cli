@@ -43,7 +43,7 @@ The commands it runs, which you can type yourself:
 ca whoami
 ca campaigns list --all --fields id,name,status,budgetCents
 ca analytics campaign get <id>                       # --csv for a spreadsheet
-ca participations list --campaign <id> --status pending_approval
+ca participations list --campaign <id> --status applied   # and --status pending_approval: both wait for you
 ca participations approve <participation id>
 ca campaigns publish <id> --dry-run                  # validates, changes nothing
 ```

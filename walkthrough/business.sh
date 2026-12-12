@@ -31,8 +31,11 @@ if [ -n "$FIRST" ]; then
   step "Its analytics; add --csv for a spreadsheet" "ca analytics campaign get $FIRST"
   ca analytics campaign get "$FIRST"
 
-  step "Who applied? (--jq picks one path out of the answer)" \
-    "ca participations list --campaign $FIRST --status pending_approval --jq '.data[].creator'"
+  # A creator waits in one of two states: "applied" (the campaign takes applications) or "pending_approval"
+  # (a public campaign that requires approval). The list filters by one status at a time.
+  step "Who is waiting for my answer? (--jq picks one path out of the answer)" \
+    "ca participations list --campaign $FIRST --status applied --jq '.data[].creator'"
+  ca participations list --campaign "$FIRST" --status applied --jq '.data[].creator'
   ca participations list --campaign "$FIRST" --status pending_approval --jq '.data[].creator'
   echo "approve one with: ca participations approve <participation id>"
 
